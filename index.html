@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPulse 3D | Future Climate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <style>
+        :root {
+            --primary: #ff4081;
+            --secondary: #2d1b4d;
+            --glass: rgba(255, 255, 255, 0.1);
+            --border: rgba(255, 255, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        
+        body {
+            background: radial-gradient(circle at top right, #4a148c, #2d1b4d, #000);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Orqa fondagi suzuvchi zarrachalar */
+        .bg-blobs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .blob {
+            position: absolute;
+            background: var(--primary);
+            filter: blur(100px);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(0, 0); }
+            to { transform: translate(200px, 300px); }
+        }
+
+        /* Asosiy Container */
+        .glass-container {
+            width: 90%;
+            height: 85%;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            display: flex;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+            overflow: hidden;
+            animation: slideUp 1s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 40px 20px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .logo { font-size: 24px; font-weight: 700; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; color: var(--primary); }
+
+        .nav-item {
+            padding: 15px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.6);
+        }
+        .nav-item:hover { background: var(--glass); color: #fff; }
+        .nav-item.active { background: var(--primary); color: #fff; box-shadow: 0 10px 20px rgba(255, 64, 129, 0.3); }
+
+        /* Content Area */
+        .main-content {
+            flex: 1;
+            padding: 50px;
+            overflow-y: auto;
+        }
+
+        h1 { font-size: 32px; margin-bottom: 10px; }
+        p { color: rgba(255,255,255,0.7); margin-bottom: 30px; }
+
+        /* 3D Cards Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 25px;
+            text-align: center;
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+        }
+
+        .stat-card i { font-size: 40px; color: var(--primary); margin-bottom: 15px; }
+        .stat-card h3 { font-size: 16px; opacity: 0.7; }
+        .stat-card .value { font-size: 38px; font-weight: 700; margin-top: 10px; }
+
+        /* Chart Area */
+        .chart-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            border-radius: 25px;
+            border: 1px solid var(--border);
+        }
+
+        /* Scrollbar hide */
+        .main-content::-webkit-scrollbar { display: none; }
+
+        /* Roadmap Steps */
+        .step-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-left: 3px solid var(--primary);
+            background: var(--glass);
+            border-radius: 0 15px 15px 0;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blobs">
+        <div class="blob" style="width: 400px; height: 400px; top: -100px; left: -100px;"></div>
+        <div class="blob" style="width: 300px; height: 300px; bottom: -50px; right: 50px; background: #7b1fa2;"></div>
+    </div>
+
+    <div class="glass-container">
+        <div class="sidebar">
+            <div class="logo"><i class="fa-solid fa-cloud-bolt"></i> EcoPulse</div>
+            <div class="nav-item active" onclick="switchTab('dashboard')"><i class="fa-solid fa-gauge"></i> Dashboard</div>
+            <div class="nav-item" onclick="switchTab('aqi-tab')"><i class="fa-solid fa-mask"></i> Havo Sifati</div>
+            <div class="nav-item" onclick="switchTab('roadmap-tab')"><i class="fa-solid fa-rocket"></i> Kelajak</div>
+        </div>
+
+        <div class="main-content">
+            
+            <div id="dashboard" class="tab-content">
+                <h1>Iqlim Monitoring Ilovasi</h1>
+                <p>Lokal harorat va havo sifatini kuzatuvchi professional tizim[cite: 8, 9].</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card" data-tilt>
+                        <i class="fa-solid fa-temperature-three-quarters"></i>
+                        <h3>Lokal Harorat [cite: 15]</h3>
+                        <div class="value">Z: 45° </div>
+                    </div>
+                    <div class="stat-card" data-tilt>
+                        <i class="fa-solid fa-wind"></i>
+                        <h3>Havo Sifati [cite: 16]</h3>
+                        <div class="value">19,293 </div>
+                    </div>
+                    <div class="stat-card" data-tilt>
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <h3>Joylashuv [cite: 18]</h3>
+                        <div class="value">Lokal [cite: 9]</div>
+                    </div>
+                </div>
+
+                <div class="chart-box">
+                    <h3 style="margin-bottom: 15px;">Haroratni Kuzatish (Kunlik) [cite: 32]</h3>
+                    <canvas id="mainChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <div id="aqi-tab" class="tab-content" style="display:none;">
+                <h1>Havo Sifati Indekslari (AQI) [cite: 45]</h1>
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>PM2.5 [cite: 49]</h3><div class="value">60% [cite: 48]</div></div>
+                    <div class="stat-card"><h3>Ozon (O3) [cite: 51]</h3><div class="value">35% [cite: 47]</div></div>
+                    <div class="stat-card"><h3>NO2 [cite: 54]</h3><div class="value">15% [cite: 53]</div></div>
+                </div>
+                <div class="chart-box" style="background: rgba(255,255,255,0.05);">
+                    <p style="color: #fff; font-style: italic;">"Bu ilova tufayli men bolalarimni sayrga olib chiqishdan oldin havo sifatini tekshiraman." [cite: 83]</p>
+                    <small>- Dilfuza A., Toshkent [cite: 84]</small>
+                </div>
+            </div>
+
+            <div id="roadmap-tab" class="tab-content" style="display:none;">
+                <h1>Kelajakdagi Rivojlanish [cite: 65]</h1>
+                <div class="step-box">
+                    <h3>Joriy Funksiyalar [cite: 66]</h3>
+                    <p>Asosiy kuzatuv va bildirishnomalar[cite: 67].</p>
+                </div>
+                <div class="step-box" style="border-color: #7b1fa2;">
+                    <h3>Oldindan Bashorat [cite: 72]</h3>
+                    <p>Ilmiy modellarga asoslangan prognozlar[cite: 74].</p>
+                </div>
+                <div class="step-box" style="border-color: #fff;">
+                    <h3>Global Integratsiya [cite: 68]</h3>
+                    <p>Ma'lumot va hamjamiyat hisobotlari[cite: 69].</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 3D Tilt Effektini ishga tushirish
+        VanillaTilt.init(document.querySelectorAll(".stat-card"), {
+            max: 15,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.5,
+        });
+
+        // Tablarni almashtirish
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            event.currentTarget.classList.add('active');
+        }
+
+        // Grafik (Chart.js) [cite: 34-42]
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['08:00', '12:00', '16:00', '20:00', '00:00'],
+                datasets: [{
+                    label: 'Harorat (°C)',
+                    data: [15, 22, 25, 19, 12],
+                    borderColor: '#ff4081',
+                    borderWidth: 4,
+                    pointBackgroundColor: '#fff',
+                    pointRadius: 6,
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(255, 64, 129, 0.1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)' } },
+                    x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.5)' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
